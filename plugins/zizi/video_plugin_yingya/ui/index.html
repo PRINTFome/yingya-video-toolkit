@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>影芽视频插件</title>
+  <link rel="stylesheet" href="../../../plugin-sdk.css">
+  <style>
+    :root {
+      --yy-indigo: #6366f1;
+      --yy-indigo-hover: #818cf8;
+      --yy-indigo-soft: rgba(99, 102, 241, 0.14);
+      --yy-indigo-border: rgba(99, 102, 241, 0.36);
+    }
+
+    body {
+      padding: 10px 12px 14px;
+    }
+
+    .yy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .yy-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .yy-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--yy-indigo);
+      box-shadow: 0 0 0 3px var(--yy-indigo-soft);
+      flex-shrink: 0;
+    }
+
+    .yy-brand h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .yy-version-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--yy-indigo-soft);
+      border: 1px solid var(--yy-indigo-border);
+      color: var(--yy-indigo-hover);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .yy-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .yy-links a {
+      color: var(--yy-indigo-hover);
+    }
+
+    .yy-banner {
+      display: none;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .yy-banner.is-visible {
+      display: block;
+    }
+
+    .yy-banner.is-update {
+      background: var(--yy-indigo-soft);
+      border: 1px solid var(--yy-indigo-border);
+      color: var(--text-primary);
+    }
+
+    .yy-banner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .yy-changelog {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    .yy-section {
+      background: var(--plugin-surface-1);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 10px 10px 4px;
+      margin-bottom: 9px;
+    }
+
+    .yy-key-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .yy-key-wrap input {
+      flex: 1;
+      padding-right: 44px;
+    }
+
+    .yy-eye-btn {
+      position: absolute;
+      right: 4px;
+      padding: 3px 7px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .yy-eye-btn:hover {
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .yy-toolbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 4px 0 6px;
+    }
+
+    .yy-toolbar button {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .yy-btn-indigo {
+      background: linear-gradient(135deg, var(--yy-indigo) 0%, #4f46e5 100%);
+      border-color: var(--yy-indigo);
+      color: #fff;
+    }
+
+    .yy-btn-indigo:hover {
+      background: linear-gradient(135deg, var(--yy-indigo-hover) 0%, var(--yy-indigo) 100%);
+      border-color: var(--yy-indigo-hover);
+      color: #fff;
+    }
+
+    .yy-btn-sm {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+
+    .yy-status {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 2px 0 6px;
+      word-break: break-word;
+    }
+
+    .yy-status.is-ok { color: var(--success); }
+    .yy-status.is-err { color: var(--danger); }
+    .yy-status.is-warn { color: var(--warning); }
+
+    .yy-model-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .yy-model-meta.is-warn {
+      color: var(--warning);
+    }
+
+    select optgroup {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .yy-estimate-box {
+      margin: 2px 0 8px;
+    }
+
+    .yy-estimate-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--yy-indigo-soft);
+      border: 1px solid var(--yy-indigo-border);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .yy-estimate-value {
+      font-weight: 600;
+      color: var(--plugin-text-strong);
+      text-align: right;
+    }
+
+    .yy-estimate-surcharge {
+      display: none;
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: var(--warning);
+      font-size: 11px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .yy-estimate-surcharge.is-visible {
+      display: block;
+    }
+
+    .yy-model-desc {
+      margin-top: 2px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    details.yy-advanced {
+      background: var(--plugin-surface-1);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+    }
+
+    details.yy-advanced > summary {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.yy-advanced > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.yy-advanced > summary::after {
+      content: "展开";
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    details.yy-advanced[open] > summary::after {
+      content: "收起";
+    }
+
+    .yy-advanced-body {
+      padding: 8px 10px 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .yy-checkbox-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .yy-footer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .yy-footer-actions button {
+      flex: 1;
+      padding: 7px 10px;
+    }
+
+    .yy-form-row-tight {
+      margin-bottom: 8px;
+    }
+
+    .form-label {
+      width: 72px;
+      min-width: 72px;
+    }
+  </style>
+</head>
+<body>
+  <div class="yy-header">
+    <div class="yy-brand">
+      <span class="yy-dot"></span>
+      <h3>影芽视频插件</h3>
+      <span id="versionBadge" class="yy-version-badge">v1.1.2</span>
+    </div>
+    <div class="yy-links">
+      <a href="https://yingyaaigc.com/keys" target="_blank" rel="noopener">获取密钥</a>
+      <a href="https://yingyaaigc.com/wallet" target="_blank" rel="noopener">积分充值</a>
+      <a href="https://yingyaaigc.com/pricing" target="_blank" rel="noopener">模型广场</a>
+    </div>
+  </div>
+
+  <!-- 发现新版本横幅 -->
+  <div id="updateBanner" class="yy-banner is-update">
+    <div class="yy-banner-row">
+      <strong id="updateBannerTitle">发现新版本</strong>
+      <button id="bannerUpdateBtn" class="yy-btn-indigo yy-btn-sm" type="button">一键更新</button>
+    </div>
+    <div id="updateBannerLog" class="yy-changelog"></div>
+  </div>
+
+  <!-- 密钥与账号区 -->
+  <div class="yy-section">
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="apiKeyInput">API Key</label>
+      <div class="form-control">
+        <div class="yy-key-wrap">
+          <input id="apiKeyInput" type="password" placeholder="粘贴影芽 sk- 密钥" autocomplete="off">
+          <button id="toggleEyeBtn" class="yy-eye-btn" type="button">显示</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="yy-toolbar">
+      <button id="testConnBtn" class="yy-btn-indigo" type="button">测试连接</button>
+      <button id="refreshCatalogBtn" type="button">刷新模型</button>
+      <button id="checkUpdateBtn" type="button">检查更新</button>
+    </div>
+
+    <div id="statusBar" class="yy-status">请填写影芽 API Key，点击「测试连接」查看可用积分并同步在售模型。</div>
+  </div>
+
+  <!-- 生成参数区 -->
+  <div class="yy-section">
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="groupSelect">模型分组</label>
+      <div class="form-control">
+        <select id="groupSelect"></select>
+        <div id="groupHint" class="yy-model-meta"></div>
+      </div>
+    </div>
+
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="modelSelect">视频模型</label>
+      <div class="form-control">
+        <select id="modelSelect"></select>
+        <div id="modelMeta" class="yy-model-meta"></div>
+        <div id="modelDesc" class="yy-model-desc"></div>
+      </div>
+    </div>
+
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="resolutionSelect">清晰度</label>
+      <div class="form-control">
+        <select id="resolutionSelect"></select>
+      </div>
+    </div>
+
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="ratioSelect">画面比例</label>
+      <div class="form-control">
+        <select id="ratioSelect"></select>
+      </div>
+    </div>
+
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="durationSelect">视频时长</label>
+      <div class="form-control">
+        <select id="durationSelect"></select>
+      </div>
+    </div>
+
+    <div class="form-row yy-form-row-tight">
+      <label class="form-label" for="modeSelect">生成模式</label>
+      <div class="form-control">
+        <select id="modeSelect">
+          <option value="auto">自动识别（推荐）</option>
+          <option value="text2video">文生视频</option>
+          <option value="first_frame">首帧生视频</option>
+          <option value="frames2video">首尾帧</option>
+          <option value="omni_reference">全能参考</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="audioRow" class="form-row yy-form-row-tight" style="display:none;">
+      <label class="form-label" for="generateAudioCheck">生成音频</label>
+      <div class="form-control">
+        <label class="yy-checkbox-line">
+          <input id="generateAudioCheck" type="checkbox">
+          生成原生音频 / 音效
+        </label>
+      </div>
+    </div>
+
+    <div class="yy-estimate-box">
+      <div class="yy-estimate-bar">
+        <span>当前配置预计消耗</span>
+        <span id="estimateValue" class="yy-estimate-value">—</span>
+      </div>
+      <div id="estimateSurcharge" class="yy-estimate-surcharge"></div>
+    </div>
+  </div>
+
+  <!-- 高级设置与更新配置 -->
+  <details class="yy-advanced">
+    <summary>高级设置（网关 / 网络 / 超时 / 更新源）</summary>
+    <div class="yy-advanced-body">
+      <div class="form-row yy-form-row-tight">
+        <label class="form-label" for="baseUrlInput">API 地址</label>
+        <div class="form-control">
+          <input id="baseUrlInput" type="url" placeholder="https://api.yingyaaigc.com">
+        </div>
+      </div>
+      <div class="form-row yy-form-row-tight">
+        <label class="form-label" for="networkModeSelect">网络模式</label>
+        <div class="form-control">
+          <select id="networkModeSelect">
+            <option value="direct">直连影芽（推荐，绕过本机失效代理）</option>
+            <option value="system">跟随系统代理</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row yy-form-row-tight">
+        <label class="form-label" for="pollIntervalInput">轮询间隔</label>
+        <div class="form-control">
+          <input id="pollIntervalInput" type="number" min="2" max="30" step="1" placeholder="5">
+        </div>
+      </div>
+      <div class="form-row yy-form-row-tight">
+        <label class="form-label" for="timeoutInput">等待超时</label>
+        <div class="form-control">
+          <input id="timeoutInput" type="number" min="60" max="3600" step="30" placeholder="900">
+        </div>
+      </div>
+      <div class="form-row yy-form-row-tight">
+        <label class="form-label" for="manifestUrlInput">更新清单</label>
+        <div class="form-control">
+          <input id="manifestUrlInput" type="url" placeholder="https://yingyaaigc.com/downloads/zizi/manifest.json">
+        </div>
+      </div>
+      <div class="form-row yy-form-row-tight">
+        <label class="form-label">自动检查</label>
+        <div class="form-control">
+          <label class="yy-checkbox-line">
+            <input id="autoUpdateCheck" type="checkbox" checked>
+            打开插件面板时静默检测新版本
+          </label>
+        </div>
+      </div>
+      <div id="updateStatusDetail" class="yy-status"></div>
+    </div>
+  </details>
+
+  <!-- 日志与补下入口 -->
+  <div class="yy-footer-actions">
+    <button id="openTaskLogBtn" type="button">任务日志 / 补下视频</button>
+    <button id="openLiveLogBtn" type="button">实时日志</button>
+  </div>
+  <div style="margin-top:8px;font-size:11px;line-height:1.5;color:var(--text-muted);text-align:center;">
+    参考素材仅用于当前任务，任务结束后自动清理；生成视频云端保留 1 天，到期自动清理，请及时下载保存
+  </div>
+
+  <script src="../../../plugin-sdk.js"></script>
+  <script>
+    (function () {
+      'use strict'
+
+      var apiKeyInput = document.getElementById('apiKeyInput')
+      var toggleEyeBtn = document.getElementById('toggleEyeBtn')
+      var testConnBtn = document.getElementById('testConnBtn')
+      var refreshCatalogBtn = document.getElementById('refreshCatalogBtn')
+      var checkUpdateBtn = document.getElementById('checkUpdateBtn')
+      var statusBar = document.getElementById('statusBar')
+      var versionBadge = document.getElementById('versionBadge')
+      var updateBanner = document.getElementById('updateBanner')
+      var updateBannerTitle = document.getElementById('updateBannerTitle')
+      var updateBannerLog = document.getElementById('updateBannerLog')
+      var bannerUpdateBtn = document.getElementById('bannerUpdateBtn')
+      var updateStatusDetail = document.getElementById('updateStatusDetail')
+
+      var groupSelect = document.getElementById('groupSelect')
+      var groupHint = document.getElementById('groupHint')
+      var modelSelect = document.getElementById('modelSelect')
+      var modelMeta = document.getElementById('modelMeta')
+      var modelDesc = document.getElementById('modelDesc')
+      var resolutionSelect = document.getElementById('resolutionSelect')
+      var ratioSelect = document.getElementById('ratioSelect')
+      var durationSelect = document.getElementById('durationSelect')
+      var modeSelect = document.getElementById('modeSelect')
+      var audioRow = document.getElementById('audioRow')
+      var generateAudioCheck = document.getElementById('generateAudioCheck')
+      var estimateValue = document.getElementById('estimateValue')
+      var estimateSurcharge = document.getElementById('estimateSurcharge')
+
+      var baseUrlInput = document.getElementById('baseUrlInput')
+      var networkModeSelect = document.getElementById('networkModeSelect')
+      var pollIntervalInput = document.getElementById('pollIntervalInput')
+      var timeoutInput = document.getElementById('timeoutInput')
+      var manifestUrlInput = document.getElementById('manifestUrlInput')
+      var autoUpdateCheck = document.getElementById('autoUpdateCheck')
+
+      var catalog = null
+      var accountInfo = null
+      var pendingUpdate = null
+      var updatingNow = false
+      var applying = false
+      var liveLogWin = null
+      var taskLogWin = null
+      var savedParams = {}
+      var durationCustomized = false
+
+      function esc(text) {
+        var d = document.createElement('div')
+        d.textContent = text == null ? '' : String(text)
+        return d.innerHTML
+      }
+
+      function setStatus(text, tone) {
+        statusBar.textContent = text || ''
+        statusBar.className = 'yy-status' + (tone ? ' is-' + tone : '')
+      }
+
+      function setUpdateDetail(text, tone) {
+        updateStatusDetail.textContent = text || ''
+        updateStatusDetail.className = 'yy-status' + (tone ? ' is-' + tone : '')
+      }
+
+      function callAction(action, data) {
+        if (!window.PluginSDK || !PluginSDK.sendAction) {
+          return Promise.resolve({ ok: false, error: 'PluginSDK 未就绪' })
+        }
+        return PluginSDK.sendAction(action, data || {})
+      }
+
+      function normalizeInputUrl(raw, fallback) {
+        var text = String(raw || '').trim()
+        return text || fallback
+      }
+
+      function currentPayloadBase() {
+        return {
+          api_key: (apiKeyInput.value || '').trim(),
+          base_url: normalizeInputUrl(baseUrlInput.value, 'https://api.yingyaaigc.com'),
+          network_mode: networkModeSelect.value || 'direct',
+          update_manifest_url: normalizeInputUrl(manifestUrlInput.value, 'https://yingyaaigc.com/downloads/zizi/manifest.json')
+        }
+      }
+
+      function saveFormParams() {
+        if (applying || !window.PluginSDK) return
+        var activeModel = findModel(modelSelect.value)
+        var audioSupported = !!(activeModel && activeModel.specs && activeModel.specs.videoGenerateAudio && activeModel.specs.videoGenerateAudio.supported)
+        var payload = {
+          api_key: (apiKeyInput.value || '').trim(),
+          base_url: (baseUrlInput.value || '').trim() || 'https://api.yingyaaigc.com',
+          group: groupSelect.value || '',
+          model: modelSelect.value || '',
+          resolution: resolutionSelect.value || '',
+          aspect_ratio: ratioSelect.value || '',
+          duration: durationSelect.value || '',
+          duration_customized: !!durationCustomized,
+          generate_audio: audioSupported ? !!generateAudioCheck.checked : null,
+          generation_mode: modeSelect.value || 'auto',
+          network_mode: networkModeSelect.value || 'direct',
+          poll_interval: Math.max(2, Math.min(30, parseInt(pollIntervalInput.value, 10) || 5)),
+          timeout: Math.max(60, Math.min(3600, parseInt(timeoutInput.value, 10) || 900)),
+          auto_check_update: !!autoUpdateCheck.checked,
+          update_manifest_url: (manifestUrlInput.value || '').trim() || 'https://yingyaaigc.com/downloads/zizi/manifest.json'
+        }
+        savedParams = Object.assign({}, savedParams, payload)
+        PluginSDK.saveParams(payload)
+      }
+
+      function parseAccountGroups(acct) {
+        if (!acct) return { isAuto: false, groups: [], displayText: '' }
+        var rawGroup = String(acct.group || '').trim()
+        if (rawGroup.toLowerCase() === 'auto') {
+          return { isAuto: true, groups: [], displayText: 'auto（自动）' }
+        }
+        var source = (Array.isArray(acct.user_groups) && acct.user_groups.length)
+          ? acct.user_groups
+          : rawGroup.split(/[,，;；\n\r|]+/)
+        var out = []
+        var seen = {}
+        for (var i = 0; i < source.length; i++) {
+          var g = String(source[i] || '').trim()
+          if (!g || g.toLowerCase() === 'auto' || seen[g]) continue
+          seen[g] = true
+          out.push(g)
+        }
+        if (!out.length && rawGroup) out.push(rawGroup)
+        return { isAuto: false, groups: out, displayText: out.join(' / ') || 'default' }
+      }
+
+      function canonicalRes(val) {
+        var text = String(val || '').trim()
+        if (!text) return ''
+        var lower = text.toLowerCase()
+        if (lower === '480' || lower === '480p') return '480P'
+        if (lower === '720' || lower === '720p') return '720P'
+        if (lower === '1080' || lower === '1080p') return '1080P'
+        if (lower === '2k' || lower === '1440' || lower === '1440p') return '2K'
+        if (lower === '4k' || lower === '2160' || lower === '2160p') return '4K'
+        return text.toUpperCase()
+      }
+
+      function getCatalogGroups() {
+        var models = (catalog && catalog.models) || []
+        var counts = {}
+        models.forEach(function (m) {
+          var gs = (m && m.enableGroups && m.enableGroups.length) ? m.enableGroups : ['default']
+          gs.forEach(function (gid) {
+            counts[gid] = (counts[gid] || 0) + 1
+          })
+        })
+        var raw = (catalog && catalog.groups) || []
+        if (raw.length) {
+          var nonEmpty = raw.filter(function (g) {
+            if (!g || !g.id) return false
+            var cnt = typeof counts[g.id] === 'number' ? counts[g.id] : Number(g.modelCount || 0)
+            return cnt > 0
+          })
+          if (nonEmpty.length) {
+            return nonEmpty.map(function (g) {
+              return Object.assign({}, g, {
+                modelCount: typeof counts[g.id] === 'number' ? counts[g.id] : Number(g.modelCount || 0)
+              })
+            })
+          }
+        }
+        var order = Object.keys(counts)
+        if (!order.length) {
+          return [{ id: 'default', label: '默认分组', ratio: 1, isDefault: true, exclusive: false, modelCount: 0 }]
+        }
+        return order.map(function (gid) {
+          return {
+            id: gid,
+            label: gid === 'default' ? '默认分组' : gid,
+            ratio: (catalog && catalog.group_ratios && catalog.group_ratios[gid]) || 1,
+            isDefault: gid === 'default',
+            exclusive: false,
+            modelCount: counts[gid] || 0
+          }
+        })
+      }
+
+      function findGroupMeta(gid) {
+        var list = getCatalogGroups()
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === gid) return list[i]
+        }
+        return null
+      }
+
+      function formatGroupLabel(g) {
+        if (!g) return '默认分组'
+        var base = (g.label && g.label !== g.id) ? (g.label + ' (' + g.id + ')') : (g.label || g.id)
+        if (g.exclusive) base += ' [专属]'
+        return base
+      }
+
+      function formatRatioBadge(ratio) {
+        var num = Number(ratio)
+        if (!Number.isFinite(num) || num <= 0) return '1×'
+        return formatCreditsNumber(num) + '×'
+      }
+
+      function getActiveGroupRatio() {
+        var selected = groupSelect.value || ''
+        if (selected && selected !== 'all') {
+          var gm = findGroupMeta(selected)
+          if (gm && Number.isFinite(Number(gm.ratio)) && Number(gm.ratio) > 0) {
+            return Number(gm.ratio)
+          }
+        }
+        var acctGroups = parseAccountGroups(accountInfo)
+        if (acctGroups.groups.length === 1 && catalog && catalog.group_ratios && catalog.group_ratios[acctGroups.groups[0]]) {
+          var kr = Number(catalog.group_ratios[acctGroups.groups[0]])
+          if (Number.isFinite(kr) && kr > 0) return kr
+        }
+        return 1
+      }
+
+      function inferSeries(model) {
+        if (model && model.series) return model.series
+        var text = ((model && (model.modelName + ' ' + (model.displayName || ''))) || '').toLowerCase()
+        if (/seedance|思蛋|doubao|豆包|jimeng|即梦/.test(text)) return 'Seedance / 思蛋系列'
+        if (/sora/.test(text)) return 'Sora 系列'
+        if (/veo/.test(text)) return 'Veo 系列'
+        if (/kling|可灵/.test(text)) return '可灵 Kling 系列'
+        if (/wan|万相|万象/.test(text)) return '通义万相 Wan 系列'
+        if (/grok|蛤肉/.test(text)) return 'Grok 系列'
+        if (/vidu/.test(text)) return 'Vidu 系列'
+        if (/hailuo|minimax|海螺/.test(text)) return '海螺 MiniMax 系列'
+        if (/runway|gen-?[34]/.test(text)) return 'Runway 系列'
+        if (/pixverse/.test(text)) return 'PixVerse 系列'
+        if (/luma|ray-/.test(text)) return 'Luma 系列'
+        if (/muse/.test(text)) return 'Muse 系列'
+        return '其他视频模型'
+      }
+
+      function getModelsForGroup(groupId) {
+        var list = (catalog && catalog.models) || []
+        if (!groupId || groupId === 'all') return list
+        return list.filter(function (m) {
+          var gs = (m && m.enableGroups && m.enableGroups.length) ? m.enableGroups : ['default']
+          return gs.indexOf(groupId) >= 0
+        })
+      }
+
+      function findModel(modelName) {
+        var list = getModelsForGroup(groupSelect.value || 'all')
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].modelName === modelName) return list[i]
+        }
+        var all = (catalog && catalog.models) || []
+        for (var j = 0; j < all.length; j++) {
+          if (all[j] && all[j].modelName === modelName) return all[j]
+        }
+        return list[0] || all[0] || null
+      }
+
+      function formatCreditsNumber(n) {
+        var num = Number(n)
+        if (!Number.isFinite(num)) return ''
+        if (Math.abs(num - Math.round(num)) < 1e-6) return String(Math.round(num))
+        return num.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')
+      }
+
+      function formatSurchargeText(surcharge, groupRatio) {
+        if (!surcharge || typeof surcharge !== 'object') return ''
+        var r = Number.isFinite(groupRatio) && groupRatio > 0 ? groupRatio : 1
+        var parts = []
+        var perSec = Number(surcharge.perSecond || 0)
+        var perVid = Number(surcharge.perVideo || 0)
+        var perCall = Number(surcharge.perCall || 0)
+        if (perSec > 0) parts.push('+' + formatCreditsNumber(perSec * r) + ' 积分/秒')
+        if (perVid > 0) parts.push('+' + formatCreditsNumber(perVid * r) + ' 积分/个')
+        if (perCall > 0) parts.push('+' + formatCreditsNumber(perCall * r) + ' 积分/次')
+        if (parts.length) return parts.join(' ')
+        return String(surcharge.summary || '').trim()
+      }
+
+      function formatModelPriceForRatio(model, ratio) {
+        if (!model) return ''
+        var r = Number.isFinite(ratio) && ratio > 0 ? ratio : 1
+        var tiers = model.tiers || []
+        var prices = []
+        var unit = '次'
+        tiers.forEach(function (t) {
+          if (t && t.price != null && Number.isFinite(Number(t.price))) {
+            prices.push(Number(t.price) * r)
+            if (t.unit) unit = t.unit
+          }
+        })
+        if (prices.length) {
+          var minP = Math.min.apply(null, prices)
+          var maxP = Math.max.apply(null, prices)
+          if (Math.abs(minP - maxP) < 1e-6) {
+            return formatCreditsNumber(minP) + ' 积分/' + unit
+          }
+          return formatCreditsNumber(minP) + ' ~ ' + formatCreditsNumber(maxP) + ' 积分/' + unit
+        }
+        return model.priceText || ''
+      }
+
+      function renderGroupHint() {
+        var selected = groupSelect.value || ''
+        var acctGroups = parseAccountGroups(accountInfo)
+        var gm = selected && selected !== 'all' ? findGroupMeta(selected) : null
+
+        if (
+          !acctGroups.isAuto &&
+          acctGroups.groups.length > 0 &&
+          selected &&
+          selected !== 'all' &&
+          acctGroups.groups.indexOf(selected) < 0
+        ) {
+          var keyLabels = acctGroups.groups.map(function (gid) {
+            var km = findGroupMeta(gid)
+            return km ? formatGroupLabel(km) : gid
+          }).join(' / ')
+          groupHint.className = 'yy-model-meta is-warn'
+          groupHint.textContent =
+            '提示：当前密钥所属分组为「' + keyLabels +
+            '」，实际调用与扣费以密钥分组为准；如需使用「' + formatGroupLabel(gm || { id: selected, label: selected }) +
+            '」，请在影芽「API 密钥」创建或切换对应分组密钥。'
+          return
+        }
+
+        groupHint.className = 'yy-model-meta'
+        if (acctGroups.isAuto) {
+          groupHint.textContent = '当前密钥为自动分组（auto），调用时按影芽路由策略自动匹配可用分组。'
+          return
+        }
+        if (gm) {
+          var parts = []
+          if (acctGroups.groups.indexOf(gm.id) >= 0) {
+            parts.push(acctGroups.groups.length > 1 ? '当前密钥可用分组' : '当前密钥绑定此分组')
+          }
+          if (gm.exclusive) parts.push('专属分组')
+          parts.push('倍率 ' + formatRatioBadge(gm.ratio))
+          parts.push('共 ' + (gm.modelCount || getModelsForGroup(gm.id).length) + ' 个视频模型')
+          groupHint.textContent = parts.join(' · ')
+          return
+        }
+        var totalModels = ((catalog && catalog.models) || []).length
+        var totalGroups = getCatalogGroups().length
+        groupHint.textContent = '已同步 ' + totalGroups + ' 个可用分组 · 共 ' + totalModels + ' 个视频模型'
+      }
+
+      function renderEstimate(model) {
+        if (!model) {
+          estimateValue.textContent = '请先刷新模型'
+          estimateSurcharge.classList.remove('is-visible')
+          estimateSurcharge.textContent = ''
+          return
+        }
+        var res = canonicalRes(resolutionSelect.value || '')
+        var tiers = model.tiers || []
+        var matchedTier = null
+        for (var i = 0; i < tiers.length; i++) {
+          var t = tiers[i]
+          if (t && canonicalRes(t.resolution || t.label || '') === res) {
+            matchedTier = t
+            break
+          }
+        }
+
+        var groupRatio = getActiveGroupRatio()
+        var ratioNote = Math.abs(groupRatio - 1) > 1e-6 ? (' · 倍率 ' + formatRatioBadge(groupRatio)) : ''
+        if (matchedTier && matchedTier.price != null && Number.isFinite(Number(matchedTier.price))) {
+          var unit = String(matchedTier.unit || '次').trim()
+          var unitPrice = Number(matchedTier.price) * groupRatio
+          if (unit === '秒') {
+            var rawDur = durationSelect.value || ''
+            var secNum = parseInt(rawDur, 10)
+            if (rawDur !== 'auto' && Number.isFinite(secNum) && secNum > 0) {
+              var totalCost = unitPrice * secNum
+              estimateValue.textContent =
+                formatCreditsNumber(totalCost) + ' 积分（' +
+                formatCreditsNumber(unitPrice) + ' 积分/秒 × ' + secNum + 's' + ratioNote + '）'
+            } else {
+              estimateValue.textContent =
+                formatCreditsNumber(unitPrice) + ' 积分/秒 × 实际秒数' +
+                (ratioNote ? '（' + ratioNote.slice(3) + '）' : '')
+            }
+          } else {
+            var txt = formatCreditsNumber(unitPrice) + ' 积分/' + unit
+            if (ratioNote) txt += '（分组倍率 ' + formatRatioBadge(groupRatio) + '）'
+            estimateValue.textContent = txt
+          }
+        } else {
+          estimateValue.textContent = formatModelPriceForRatio(model, groupRatio) || '按影芽实时阶梯计费'
+        }
+
+        var activeSurcharge = (matchedTier && matchedTier.refVideoSurcharge) || model.refVideoSurcharge || null
+        var surchargeText = formatSurchargeText(activeSurcharge, groupRatio)
+        if (surchargeText) {
+          estimateSurcharge.textContent =
+            '参考视频加收（' + (res || '当前档位') + '）：携带参考视频时额外 ' + surchargeText
+          estimateSurcharge.classList.add('is-visible')
+        } else {
+          estimateSurcharge.classList.remove('is-visible')
+          estimateSurcharge.textContent = ''
+        }
+      }
+
+      function formatReferenceLimitsMeta(specs) {
+        var rl = (specs && specs.referenceLimits) || {}
+        var parts = []
+        var unsupported = []
+
+        var minImg = Number(rl.minImages || specs.minImages || 0)
+        if (minImg > 0) parts.push('至少 ' + minImg + ' 张图')
+
+        var maxImg = rl.maxImages !== undefined && rl.maxImages !== null
+          ? Number(rl.maxImages)
+          : (specs.maxImages !== undefined && specs.maxImages !== null ? Number(specs.maxImages) : null)
+        var maxVid = rl.maxVideos !== undefined && rl.maxVideos !== null
+          ? Number(rl.maxVideos)
+          : (specs.maxVideos !== undefined && specs.maxVideos !== null ? Number(specs.maxVideos) : null)
+        var maxAud = rl.maxAudios !== undefined && rl.maxAudios !== null
+          ? Number(rl.maxAudios)
+          : (specs.maxAudios !== undefined && specs.maxAudios !== null ? Number(specs.maxAudios) : null)
+
+        if (maxImg === 0) unsupported.push('参考图')
+        else if (maxImg > 0) parts.push('图≤' + maxImg)
+
+        if (maxVid === 0) unsupported.push('参考视频')
+        else if (maxVid > 0) parts.push('视≤' + maxVid)
+
+        if (maxAud === 0) unsupported.push('参考音频')
+        else if (maxAud > 0) parts.push('音≤' + maxAud)
+
+        var out = []
+        if (parts.length) out.push('参考上限: ' + parts.join(' / '))
+        if (unsupported.length) out.push('不支持' + unsupported.join('/'))
+        var pMax = Number(rl.promptMaxChars || specs.promptMaxChars || 0)
+        if (pMax > 0) out.push('提示词≤' + pMax + '字')
+        return out
+      }
+
+      function renderModelDependentControls(model, preferred, options) {
+        preferred = preferred || {}
+        options = options || {}
+        var groupRatio = getActiveGroupRatio()
+        var specs = (model && model.specs) || {}
+        var resolutions = (model && model.supportedResolutions && model.supportedResolutions.length)
+          ? model.supportedResolutions.map(canonicalRes)
+          : ((specs.resolutions && specs.resolutions.length) ? specs.resolutions.map(canonicalRes) : ['720P'])
+        var tiers = (model && model.tiers) || []
+        var tierPriceMap = {}
+        tiers.forEach(function (t) {
+          if (t && (t.resolution || t.label)) {
+            var rKey = canonicalRes(t.resolution || t.label)
+            if (t.price != null && Number.isFinite(Number(t.price))) {
+              tierPriceMap[rKey] = formatCreditsNumber(Number(t.price) * groupRatio) + ' 积分/' + (t.unit || '次')
+            } else {
+              tierPriceMap[rKey] = t.priceText || ''
+            }
+          }
+        })
+
+        var serverDefRes = canonicalRes(specs.defaultResolution || '')
+        var fallbackRes = (serverDefRes && resolutions.indexOf(serverDefRes) >= 0)
+          ? serverDefRes
+          : (resolutions.indexOf('720P') >= 0 ? '720P' : resolutions[0])
+        var prevRes = options.resetToModelDefaults
+          ? fallbackRes
+          : canonicalRes(preferred.resolution || resolutionSelect.value || fallbackRes)
+        resolutionSelect.innerHTML = ''
+        resolutions.forEach(function (r) {
+          var opt = document.createElement('option')
+          opt.value = r
+          var suffix = tierPriceMap[r] ? ('（' + tierPriceMap[r] + '）') : ''
+          opt.textContent = r + suffix
+          resolutionSelect.appendChild(opt)
+        })
+        if (resolutions.indexOf(prevRes) >= 0) {
+          resolutionSelect.value = prevRes
+        } else {
+          resolutionSelect.value = fallbackRes
+        }
+
+        var ratios = (specs.ratios && specs.ratios.length)
+          ? specs.ratios
+          : ['auto', '16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
+        var defaultRatio = specs.defaultRatio || '16:9'
+        var prevRatio = options.resetToModelDefaults
+          ? defaultRatio
+          : (preferred.aspect_ratio || ratioSelect.value || defaultRatio)
+        ratioSelect.innerHTML = ''
+        ratios.forEach(function (r) {
+          var opt = document.createElement('option')
+          opt.value = r
+          var lowerR = String(r).toLowerCase()
+          if (lowerR === 'auto') opt.textContent = 'auto（智能匹配参考图）'
+          else if (lowerR === 'adaptive') opt.textContent = 'adaptive（智能自适应比例）'
+          else opt.textContent = r
+          ratioSelect.appendChild(opt)
+        })
+        if (ratios.indexOf(prevRatio) >= 0) {
+          ratioSelect.value = prevRatio
+        } else if (ratios.indexOf(defaultRatio) >= 0) {
+          ratioSelect.value = defaultRatio
+        } else {
+          ratioSelect.value = ratios[0]
+        }
+
+        var durSelection = String(specs.durationSelection || '').toLowerCase()
+        var rawDurVals = Array.isArray(specs.durationValues) ? specs.durationValues : []
+        var legalDurs = []
+        if (durSelection === 'enum' || (!durSelection && rawDurVals.length)) {
+          durSelection = 'enum'
+          rawDurVals.forEach(function (v) {
+            var n = parseInt(v, 10)
+            if (Number.isFinite(n) && n > 0 && legalDurs.indexOf(n) < 0) legalDurs.push(n)
+          })
+          legalDurs.sort(function (a, b) { return a - b })
+        }
+        var durMin = Number(specs.durationMin) || (legalDurs.length ? legalDurs[0] : 4)
+        var durMax = Number(specs.durationMax) || (legalDurs.length ? legalDurs[legalDurs.length - 1] : 15)
+        var durStep = Math.max(1, Number(specs.durationStep) || 1)
+        if (!legalDurs.length) {
+          for (var s = durMin; s <= durMax; s += durStep) {
+            legalDurs.push(s)
+          }
+        }
+        var hasServerDefault = Number.isFinite(Number(specs.defaultDuration)) && Number(specs.defaultDuration) > 0
+        var defaultDurNum = hasServerDefault ? Number(specs.defaultDuration) : (legalDurs.indexOf(6) >= 0 ? 6 : legalDurs[0])
+        if (legalDurs.indexOf(defaultDurNum) < 0 && legalDurs.length) {
+          defaultDurNum = legalDurs.reduce(function (best, cur) {
+            var dCur = Math.abs(cur - defaultDurNum)
+            var dBest = Math.abs(best - defaultDurNum)
+            if (dCur < dBest) return cur
+            if (dCur === dBest && cur > best) return cur
+            return best
+          }, legalDurs[0])
+        }
+        var defaultDur = String(defaultDurNum || 6)
+
+        durationSelect.innerHTML = ''
+        var autoOpt = document.createElement('option')
+        autoOpt.value = 'auto'
+        autoOpt.textContent = durSelection === 'enum'
+          ? ('跟随分镜时长（' + legalDurs.join('/') + 's）')
+          : ('跟随分镜时长（' + durMin + '–' + durMax + 's）')
+        durationSelect.appendChild(autoOpt)
+        var durValues = ['auto']
+        legalDurs.forEach(function (sec) {
+          var optD = document.createElement('option')
+          optD.value = String(sec)
+          optD.textContent = (hasServerDefault && String(sec) === defaultDur)
+            ? (sec + ' 秒（默认）')
+            : (sec + ' 秒')
+          durationSelect.appendChild(optD)
+          durValues.push(String(sec))
+        })
+
+        var useModelDefault = !!options.resetToModelDefaults || !durationCustomized
+        var prevDur = useModelDefault
+          ? defaultDur
+          : (preferred.duration || durationSelect.value || defaultDur)
+        if (durValues.indexOf(String(prevDur)) >= 0) {
+          durationSelect.value = String(prevDur)
+        } else {
+          durationSelect.value = durValues.indexOf(defaultDur) >= 0 ? defaultDur : (durValues[1] || 'auto')
+        }
+
+        // 动态音频开关：仅服务端声明 videoGenerateAudio.supported === true 时显示
+        var vga = specs.videoGenerateAudio
+        if (vga && vga.supported) {
+          audioRow.style.display = ''
+          var savedAudio = preferred.generate_audio !== undefined && preferred.generate_audio !== null
+            ? preferred.generate_audio
+            : savedParams.generate_audio
+          if (options.resetToModelDefaults || savedAudio === undefined || savedAudio === null) {
+            generateAudioCheck.checked = !!vga.default
+          } else {
+            generateAudioCheck.checked = !!savedAudio
+          }
+        } else {
+          audioRow.style.display = 'none'
+          generateAudioCheck.checked = false
+        }
+
+        if (model) {
+          var metaParts = []
+          var gs = (model.enableGroups && model.enableGroups.length) ? model.enableGroups : ['default']
+          var gLabels = gs.map(function (gid) {
+            var gm = findGroupMeta(gid)
+            return gm ? gm.label : (gid === 'default' ? '默认分组' : gid)
+          })
+          metaParts.push('分组: ' + gLabels.join(' / '))
+          if (model.displayName && model.displayName !== model.modelName) {
+            metaParts.push('ID: ' + model.modelName)
+          }
+          metaParts.push('开放清晰度: ' + resolutions.join(' / '))
+          metaParts = metaParts.concat(formatReferenceLimitsMeta(specs))
+          modelMeta.textContent = metaParts.join(' · ')
+          if (model.description) {
+            modelDesc.textContent = model.description
+            modelDesc.style.display = ''
+          } else {
+            modelDesc.textContent = ''
+            modelDesc.style.display = 'none'
+          }
+        } else {
+          modelMeta.textContent = ''
+          modelDesc.textContent = ''
+          modelDesc.style.display = 'none'
+        }
+
+        renderEstimate(model)
+      }
+
+      function renderModelsForSelectedGroup(preferred, options) {
+        preferred = preferred || savedParams || {}
+        options = options || {}
+        var prevModelName = modelSelect.value || ''
+        var selectedGroup = groupSelect.value || 'all'
+        var models = getModelsForGroup(selectedGroup)
+        var activeRatio = getActiveGroupRatio()
+        modelSelect.innerHTML = ''
+
+        if (!models.length) {
+          var emptyOpt = document.createElement('option')
+          emptyOpt.value = ''
+          emptyOpt.textContent = '该分组暂无可用视频模型，可切换其他分组或点击「刷新模型」'
+          modelSelect.appendChild(emptyOpt)
+          renderModelDependentControls(null, preferred)
+          renderGroupHint()
+          return
+        }
+
+        // 按模型系列自动归组 <optgroup>（保持服务端返回顺序）
+        var buckets = {}
+        var bucketOrder = {}
+        var seriesOrder = []
+        models.forEach(function (m) {
+          var sName = inferSeries(m)
+          var cOrder = (m && typeof m.categorySortOrder === 'number') ? m.categorySortOrder : 9999
+          if (!buckets[sName]) {
+            buckets[sName] = []
+            bucketOrder[sName] = cOrder
+            seriesOrder.push(sName)
+          } else if (cOrder < bucketOrder[sName]) {
+            bucketOrder[sName] = cOrder
+          }
+          buckets[sName].push(m)
+        })
+        seriesOrder.sort(function (a, b) { return (bucketOrder[a] || 9999) - (bucketOrder[b] || 9999) })
+
+        seriesOrder.forEach(function (sName) {
+          var grpEl = document.createElement('optgroup')
+          grpEl.label = sName
+          buckets[sName].forEach(function (m) {
+            var opt = document.createElement('option')
+            opt.value = m.modelName
+            var label = m.displayName || m.modelName
+            if (m.exclusive) label += ' [专属]'
+            var priceStr = formatModelPriceForRatio(m, activeRatio)
+            if (priceStr) label += ' · ' + priceStr
+            if (m.permitted === false) label += '（当前密钥无权）'
+            opt.textContent = label
+            grpEl.appendChild(opt)
+          })
+          modelSelect.appendChild(grpEl)
+        })
+
+        var targetModel = preferred.model || savedParams.model || models[0].modelName
+        var matched = null
+        for (var i = 0; i < models.length; i++) {
+          if (models[i].modelName === targetModel) {
+            matched = models[i]
+            break
+          }
+        }
+        var chosen = matched || models[0]
+        modelSelect.value = chosen.modelName
+        var modelChanged = !!(options.onGroupChange && prevModelName && chosen.modelName !== prevModelName)
+        if (modelChanged) durationCustomized = false
+        renderModelDependentControls(chosen, preferred, { resetToModelDefaults: modelChanged })
+        renderGroupHint()
+      }
+
+      function renderCatalog(cat, preferred) {
+        catalog = cat || null
+        preferred = preferred || savedParams || {}
+        var groups = getCatalogGroups()
+        var acctGroups = parseAccountGroups(accountInfo)
+
+        groupSelect.innerHTML = ''
+        var validGroupValues = []
+        if (groups.length > 1) {
+          var allOpt = document.createElement('option')
+          allOpt.value = 'all'
+          allOpt.textContent = '全部分组（共 ' + ((catalog && catalog.models && catalog.models.length) || 0) + ' 个视频模型）'
+          groupSelect.appendChild(allOpt)
+          validGroupValues.push('all')
+        }
+        groups.forEach(function (g) {
+          var opt = document.createElement('option')
+          opt.value = g.id
+          var parts = [formatGroupLabel(g), formatRatioBadge(g.ratio)]
+          var cnt = typeof g.modelCount === 'number' ? g.modelCount : getModelsForGroup(g.id).length
+          parts.push(cnt + ' 个模型')
+          if (acctGroups.groups.indexOf(g.id) >= 0) parts.push('当前密钥')
+          opt.textContent = parts.join(' · ')
+          groupSelect.appendChild(opt)
+          validGroupValues.push(g.id)
+        })
+
+        var desiredGroup = preferred.group || savedParams.group || ''
+        if (!desiredGroup || validGroupValues.indexOf(desiredGroup) < 0) {
+          var matchedKeyGroup = ''
+          for (var k = 0; k < acctGroups.groups.length; k++) {
+            if (validGroupValues.indexOf(acctGroups.groups[k]) >= 0) {
+              matchedKeyGroup = acctGroups.groups[k]
+              break
+            }
+          }
+          if (matchedKeyGroup) {
+            desiredGroup = matchedKeyGroup
+          } else {
+            var defGroup = null
+            for (var i = 0; i < groups.length; i++) {
+              if (groups[i].isDefault || groups[i].id === 'default') {
+                defGroup = groups[i].id
+                break
+              }
+            }
+            desiredGroup = defGroup || validGroupValues[0] || 'default'
+          }
+        }
+        groupSelect.value = desiredGroup
+        renderModelsForSelectedGroup(preferred)
+      }
+
+      function showUpdateBanner(data) {
+        pendingUpdate = {
+          download_url: data.download_url,
+          sha256: data.sha256,
+          remote_version: data.remote_version
+        }
+        updateBannerTitle.textContent =
+          '发现插件新版本：v' + data.local_version + ' → v' + data.remote_version +
+          (data.published_at ? '（' + data.published_at + '）' : '')
+        updateBannerLog.textContent = data.changelog || '优化稳定性与功能体验'
+        bannerUpdateBtn.disabled = false
+        bannerUpdateBtn.textContent = '一键更新'
+        updateBanner.classList.add('is-visible')
+      }
+
+      function runCheckUpdate(silent) {
+        if (!silent) {
+          checkUpdateBtn.disabled = true
+          checkUpdateBtn.textContent = '检查中…'
+          setUpdateDetail('正在连接影芽检查插件新版本…', '')
+        }
+        callAction('check_update', currentPayloadBase()).then(function (res) {
+          if (!silent) {
+            checkUpdateBtn.disabled = false
+            checkUpdateBtn.textContent = '检查更新'
+          }
+          if (!res || !res.ok) {
+            if (!silent) {
+              var msg = (res && res.error) || '检查更新失败'
+              setStatus(msg, 'err')
+              setUpdateDetail(msg, 'err')
+            }
+            return
+          }
+          if (res.has_update) {
+            showUpdateBanner(res)
+            var tip = '发现新版本 v' + res.remote_version + '，点击顶部「一键更新」自动安装。'
+            setUpdateDetail(tip, 'ok')
+            if (!silent) setStatus(tip, 'ok')
+          } else {
+            updateBanner.classList.remove('is-visible')
+            pendingUpdate = null
+            var latestMsg = res.message || '当前已是最新版本'
+            setUpdateDetail(latestMsg, 'ok')
+            if (!silent) setStatus(latestMsg, 'ok')
+          }
+        })
+      }
+
+      function runInstallUpdate() {
+        if (!pendingUpdate || updatingNow) return
+        updatingNow = true
+        bannerUpdateBtn.disabled = true
+        bannerUpdateBtn.textContent = '正在更新…'
+        setStatus('正在下载并校验影芽插件更新包（SHA256）…', '')
+        setUpdateDetail('正在下载并安装更新，请勿关闭窗口…', '')
+
+        var req = Object.assign({}, pendingUpdate, {
+          network_mode: networkModeSelect.value || 'direct'
+        })
+        callAction('do_update', req).then(function (res) {
+          updatingNow = false
+          if (res && res.ok) {
+            bannerUpdateBtn.textContent = '已更新，请重启'
+            setStatus(res.message || '更新成功，请重启字字动画生效', 'ok')
+            setUpdateDetail(res.message || '更新成功，请重启字字动画生效', 'ok')
+            pendingUpdate = null
+          } else {
+            bannerUpdateBtn.disabled = false
+            bannerUpdateBtn.textContent = '重试更新'
+            var errMsg = '更新失败：' + ((res && res.error) || '未知错误')
+            setStatus(errMsg, 'err')
+            setUpdateDetail(errMsg, 'err')
+          }
+        })
+      }
+
+      function runRefreshCatalog(silent) {
+        if (!silent) {
+          refreshCatalogBtn.disabled = true
+          refreshCatalogBtn.textContent = '同步中…'
+          setStatus('正在从影芽同步最新模型、积分定价与规格…', '')
+        }
+        callAction('refresh_catalog', currentPayloadBase()).then(function (res) {
+          if (!silent) {
+            refreshCatalogBtn.disabled = false
+            refreshCatalogBtn.textContent = '刷新模型'
+          }
+          if (!res || !res.ok) {
+            if (!silent) setStatus((res && res.error) || '同步模型失败', 'err')
+            return
+          }
+          if (res.account) accountInfo = res.account
+          applying = true
+          renderCatalog(res.catalog, savedParams)
+          applying = false
+          saveFormParams()
+
+          var count = (res.catalog && res.catalog.models && res.catalog.models.length) || 0
+          if (res.account) {
+            var creditsTxt = formatCreditsNumber(res.account.credits)
+            var tone = res.account.has_credits ? 'ok' : 'warn'
+            var acctGroupDisplay = parseAccountGroups(res.account).displayText
+            setStatus(
+              '已同步 ' + count + ' 个视频模型 · 可用积分 ' + creditsTxt + ' · 分组 ' + acctGroupDisplay +
+              (res.account.has_credits ? '' : '（积分为 0，请前往钱包充值）'),
+              tone
+            )
+          } else if (res.account_error) {
+            setStatus('已同步 ' + count + ' 个视频模型（密钥校验提示：' + res.account_error + '）', 'warn')
+          } else if (!silent) {
+            setStatus('已同步影芽最新 ' + count + ' 个视频模型及实时积分定价。', 'ok')
+          }
+        })
+      }
+
+      function runTestConnection() {
+        saveFormParams()
+        var key = (apiKeyInput.value || '').trim()
+        if (!key) {
+          setStatus('请先粘贴影芽 API Key（sk- 开头）', 'err')
+          apiKeyInput.focus()
+          return
+        }
+        testConnBtn.disabled = true
+        testConnBtn.textContent = '验证中…'
+        setStatus('正在验证影芽 API Key 并查询可用积分…', '')
+
+        callAction('test_connection', currentPayloadBase()).then(function (res) {
+          testConnBtn.disabled = false
+          testConnBtn.textContent = '测试连接'
+          if (!res || !res.ok) {
+            setStatus((res && res.error) || '连接验证失败', 'err')
+            return
+          }
+          accountInfo = res.account || null
+          var tone = (accountInfo && !accountInfo.has_credits) ? 'warn' : 'ok'
+          setStatus(res.message || '连接成功', tone)
+          renderEstimate(findModel(modelSelect.value))
+          // 连接成功后静默按该 Key 刷新一次模型权限与实时价格
+          runRefreshCatalog(true)
+        })
+      }
+
+      /* ===== 事件绑定 ===== */
+      toggleEyeBtn.addEventListener('click', function () {
+        var hidden = apiKeyInput.type === 'password'
+        apiKeyInput.type = hidden ? 'text' : 'password'
+        toggleEyeBtn.textContent = hidden ? '隐藏' : '显示'
+      })
+
+      testConnBtn.addEventListener('click', runTestConnection)
+      refreshCatalogBtn.addEventListener('click', function () { runRefreshCatalog(false) })
+      checkUpdateBtn.addEventListener('click', function () { runCheckUpdate(false) })
+      bannerUpdateBtn.addEventListener('click', runInstallUpdate)
+
+      groupSelect.addEventListener('change', function () {
+        applying = true
+        renderModelsForSelectedGroup({}, { onGroupChange: true })
+        applying = false
+        saveFormParams()
+      })
+
+      modelSelect.addEventListener('change', function () {
+        var model = findModel(modelSelect.value)
+        applying = true
+        durationCustomized = false
+        renderModelDependentControls(model, {}, { resetToModelDefaults: true })
+        applying = false
+        saveFormParams()
+      })
+
+      resolutionSelect.addEventListener('change', function () {
+        renderEstimate(findModel(modelSelect.value))
+        saveFormParams()
+      })
+
+      durationSelect.addEventListener('change', function () {
+        durationCustomized = true
+        renderEstimate(findModel(modelSelect.value))
+        saveFormParams()
+      })
+
+      ;[ratioSelect, modeSelect, generateAudioCheck, networkModeSelect, autoUpdateCheck].forEach(function (el) {
+        el.addEventListener('change', saveFormParams)
+      })
+      ;[apiKeyInput, baseUrlInput, pollIntervalInput, timeoutInput, manifestUrlInput].forEach(function (el) {
+        el.addEventListener('change', saveFormParams)
+        el.addEventListener('blur', saveFormParams)
+      })
+
+      /* ===== 日志弹窗打开 + postMessage 桥接 ===== */
+      document.getElementById('openTaskLogBtn').addEventListener('click', function () {
+        callAction('open_task_logs').then(function (res) {
+          if (!res || !res.ok) {
+            if (taskLogWin && !taskLogWin.closed) {
+              taskLogWin.focus()
+            } else {
+              taskLogWin = window.open('task_log.html', 'yingya_task_log', 'width=1020,height=640,resizable=yes,scrollbars=yes')
+            }
+          }
+        })
+      })
+
+      document.getElementById('openLiveLogBtn').addEventListener('click', function () {
+        callAction('open_live_logs').then(function (res) {
+          if (!res || !res.ok) {
+            if (liveLogWin && !liveLogWin.closed) {
+              liveLogWin.focus()
+            } else {
+              liveLogWin = window.open('live_log.html', 'yingya_live_log', 'width=840,height=600,resizable=yes,scrollbars=yes')
+            }
+          }
+        })
+      })
+
+      // 转发独立弹窗发来的 plugin_action，确保 window.open 与宿主 open_page 两种模式都可用
+      window.addEventListener('message', function (evt) {
+        var d = evt.data
+        if (!d || d.__typetale_plugin !== true || d.type !== 'plugin_action') return
+        callAction(d.action, d.data || {}).then(function (result) {
+          if (evt.source && evt.source !== window) {
+            evt.source.postMessage({
+              __typetale_plugin: true,
+              type: 'action',
+              action: d.action,
+              data: result || {}
+            }, '*')
+          }
+        })
+      })
+
+      function applyInitialParams(params) {
+        applying = true
+        savedParams = Object.assign({}, params || {})
+        durationCustomized =
+          savedParams.duration_customized === true ||
+          (savedParams.duration_customized == null &&
+            !!savedParams.duration &&
+            String(savedParams.duration) !== '6')
+        apiKeyInput.value = savedParams.api_key || ''
+        var migratedBase = migrateLegacyUrl(savedParams.base_url, 'https://api.yingyaaigc.com')
+        var migratedManifest = migrateLegacyUrl(savedParams.update_manifest_url, 'https://yingyaaigc.com/downloads/zizi/manifest.json')
+        var urlsMigrated =
+          (!!savedParams.base_url && migratedBase !== savedParams.base_url) ||
+          (!!savedParams.update_manifest_url && migratedManifest !== savedParams.update_manifest_url)
+        baseUrlInput.value = migratedBase
+        modeSelect.value = savedParams.generation_mode || 'auto'
+        networkModeSelect.value = savedParams.network_mode || 'direct'
+        pollIntervalInput.value = String(savedParams.poll_interval || 5)
+        timeoutInput.value = String(savedParams.timeout || 900)
+        manifestUrlInput.value = migratedManifest
+        autoUpdateCheck.checked = savedParams.auto_check_update !== false
+        if (savedParams.plugin_version) {
+          versionBadge.textContent = 'v' + savedParams.plugin_version
+        }
+        if (savedParams.cached_catalog && savedParams.cached_catalog.models) {
+          renderCatalog(savedParams.cached_catalog, savedParams)
+        } else {
+          renderCatalog(null, savedParams)
+        }
+        applying = false
+        if (urlsMigrated) saveFormParams()
+      }
+
+      if (window.PluginSDK) {
+        PluginSDK.onRequestParams(function () {
+          saveFormParams()
+          return savedParams
+        })
+
+        PluginSDK.onReady(function (params) {
+          applyInitialParams(params || {})
+          callAction('get_plugin_meta').then(function (meta) {
+            if (meta && meta.ok && meta.version) {
+              versionBadge.textContent = 'v' + meta.version
+            }
+          })
+          // 静默拉取影芽最新模型与公告
+          runRefreshCatalog(true)
+          // 开启自动更新检测时，打开面板自动静默检查新版本
+          if (autoUpdateCheck.checked) {
+            setTimeout(function () { runCheckUpdate(true) }, 800)
+          }
+        })
+      }
+    })()
+  </script>
+</body>
+</html>

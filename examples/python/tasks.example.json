@@ -1,0 +1,17 @@
+[
+  {
+    "name": "shot_001",
+    "prompt": "清晨雨后的城市街道，镜头低机位缓慢前推，地面倒映霓虹微光，电影质感",
+    "ratio": "16:9",
+    "resolution": "720P",
+    "seconds": 5
+  },
+  {
+    "name": "shot_002",
+    "prompt": "海边悬崖灯塔，海风吹动草丛，日落金色逆光，航拍缓慢环绕",
+    "ratio": "16:9",
+    "resolution": "720P",
+    "seconds": 5,
+    "ref_urls": []
+  }
+]

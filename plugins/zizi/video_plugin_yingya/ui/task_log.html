@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>影芽视频插件 · 任务日志与补下</title>
+  <link rel="stylesheet" href="../../../plugin-sdk.css">
+  <style>
+    body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .header-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .header-line h3 { margin: 0; }
+    .sub-tip { font-size: 11.5px; color: var(--text-muted); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .toolbar select { width: auto; min-width: 136px; }
+    .toolbar button { padding: 5px 12px; }
+    .spacer { flex: 1; }
+    .count { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .result-area {
+      margin-bottom: 8px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .result-area .ok { color: var(--success); padding: 2px 0; }
+    .result-area .fail { color: var(--danger); padding: 2px 0; }
+    .result-area .info { color: var(--text-secondary); padding: 2px 0; }
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--plugin-surface-1);
+      z-index: 2;
+      white-space: nowrap;
+    }
+    td { font-size: 12px; vertical-align: middle; }
+    .col-check { width: 34px; text-align: center; }
+    .col-id { width: 46px; font-variant-numeric: tabular-nums; }
+    .col-time { width: 138px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .col-status { width: 92px; white-space: nowrap; }
+    .col-spec { width: 126px; white-space: nowrap; color: var(--text-secondary); }
+    .col-taskid { width: 160px; font-family: "Consolas", monospace; font-size: 11px; }
+    .col-prompt { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .col-path { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--text-secondary); }
+    .col-error { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--danger); font-size: 11px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .empty { text-align: center; padding: 36px 0; color: var(--text-muted); }
+    .btn-indigo {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-color: #6366f1;
+      color: #fff;
+    }
+    .btn-indigo:hover {
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+      color: #fff;
+    }
+    .mini-btn { padding: 3px 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="header-line">
+    <h3>影芽视频任务日志 / 一键补下</h3>
+    <span class="sub-tip">补下仅查询并拉取原任务成品，绝不重复提交扣积分。</span>
+  </div>
+
+  <div class="toolbar">
+    <select id="statusFilter">
+      <option value="">全部状态</option>
+      <option value="success">成功</option>
+      <option value="manual_success">手动补下成功</option>
+      <option value="download_failed">下载失败（可补下）</option>
+      <option value="running">进行中 / 待刷新</option>
+      <option value="failed">生成失败</option>
+    </select>
+    <button id="refreshBtn" type="button">刷新列表</button>
+    <button id="downloadBtn" class="btn-indigo" type="button">拉取 / 补下选中任务</button>
+    <span class="spacer"></span>
+    <span id="countLabel" class="count"></span>
+  </div>
+
+  <div id="resultArea" class="result-area"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-check"><input type="checkbox" id="checkAll"></th>
+          <th class="col-id">ID</th>
+          <th class="col-time">创建时间</th>
+          <th>模型</th>
+          <th class="col-status">状态</th>
+          <th class="col-spec">规格</th>
+          <th class="col-taskid">影芽任务 ID</th>
+          <th class="col-prompt">提示词</th>
+          <th class="col-path">本地文件</th>
+          <th class="col-error">说明 / 错误</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="logBody"></tbody>
+    </table>
+    <div id="emptyHint" class="empty" style="display:none;">暂无影芽视频任务记录</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict'
+      var PopupComm = {
+        _handlers: {},
+        send: function (action, data) {
+          var target = window.opener || (window.parent !== window ? window.parent : null)
+          if (target) {
+            target.postMessage({
+              __typetale_plugin: true,
+              type: 'plugin_action',
+              action: action,
+              data: data || {}
+            }, '*')
+          }
+        },
+        onAction: function (action, cb) {
+          if (!this._handlers[action]) this._handlers[action] = []
+          this._handlers[action].push(cb)
+        }
+      }
+
+      window.addEventListener('message', function (evt) {
+        var d = evt.data
+        if (!d || d.__typetale_plugin !== true) return
+        if (d.type === 'action' && d.action) {
+          var cbs = PopupComm._handlers[d.action]
+          if (cbs) cbs.forEach(function (cb) { try { cb(d.data || {}) } catch (e) {} })
+        }
+      })
+
+      var statusFilter = document.getElementById('statusFilter')
+      var logBody = document.getElementById('logBody')
+      var emptyHint = document.getElementById('emptyHint')
+      var countLabel = document.getElementById('countLabel')
+      var resultArea = document.getElementById('resultArea')
+      var checkAll = document.getElementById('checkAll')
+
+      var STATUS_MAP = {
+        success: ['成功', '#4ade80'],
+        manual_success: ['补下成功', '#4ade80'],
+        download_failed: ['下载失败', '#60a5fa'],
+        running: ['生成中', '#fbbf24'],
+        failed: ['已失败', '#f87171']
+      }
+
+      function esc(text) {
+        var d = document.createElement('div')
+        d.textContent = text == null ? '' : String(text)
+        return d.innerHTML
+      }
+
+      function loadLogs() {
+        PopupComm.send('get_task_logs', {
+          limit: 300,
+          status: statusFilter.value || ''
+        })
+      }
+
+      function triggerRecover(ids) {
+        if (!ids || !ids.length) {
+          resultArea.innerHTML = '<div class="fail">请先勾选有任务 ID 或视频链接的记录</div>'
+          return
+        }
+        resultArea.innerHTML = '<div class="info">正在向影芽查询并拉取 ' + ids.length + ' 条任务成品（不扣积分）…</div>'
+        PopupComm.send('download_videos', { task_ids: ids })
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', loadLogs)
+      statusFilter.addEventListener('change', loadLogs)
+      checkAll.addEventListener('change', function () {
+        var boxes = logBody.querySelectorAll('input[type="checkbox"]:not(:disabled)')
+        for (var i = 0; i < boxes.length; i++) boxes[i].checked = checkAll.checked
+      })
+      document.getElementById('downloadBtn').addEventListener('click', function () {
+        var boxes = logBody.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)')
+        var ids = []
+        for (var i = 0; i < boxes.length; i++) ids.push(parseInt(boxes[i].dataset.id, 10))
+        triggerRecover(ids)
+      })
+      logBody.addEventListener('click', function (evt) {
+        var btn = evt.target && evt.target.closest ? evt.target.closest('[data-recover-id]') : null
+        if (!btn) return
+        var id = parseInt(btn.dataset.recoverId, 10)
+        if (id) triggerRecover([id])
+      })
+
+      PopupComm.onAction('get_task_logs', function (data) {
+        if (!data || !data.ok) {
+          emptyHint.style.display = ''
+          emptyHint.textContent = '加载失败：' + ((data && data.error) || '未知错误')
+          logBody.innerHTML = ''
+          return
+        }
+        var logs = data.logs || []
+        checkAll.checked = false
+        countLabel.textContent = '共 ' + logs.length + ' 条'
+        if (!logs.length) {
+          logBody.innerHTML = ''
+          emptyHint.style.display = ''
+          emptyHint.textContent = '暂无影芽视频任务记录'
+          return
+        }
+        emptyHint.style.display = 'none'
+        var html = ''
+        for (var i = 0; i < logs.length; i++) {
+          var row = logs[i]
+          var canRecover = !!(row.api_task_id || row.video_url)
+          var st = STATUS_MAP[row.status] || [row.status || '未知', '#94a3b8']
+          var spec = [row.resolution, row.aspect_ratio, row.duration ? (row.duration + 's') : ''].filter(Boolean).join(' · ')
+          html += '<tr>'
+          html += '<td class="col-check"><input type="checkbox" data-id="' + row.id + '"' + (canRecover ? '' : ' disabled') + '></td>'
+          html += '<td class="col-id">' + row.id + '</td>'
+          html += '<td class="col-time">' + esc(row.created_at) + '</td>'
+          html += '<td>' + esc(row.model_display || row.model_name) + '</td>'
+          html += '<td class="col-status"><span class="badge" style="color:' + st[1] + ';border:1px solid ' + st[1] + '44">' + esc(st[0]) + '</span></td>'
+          html += '<td class="col-spec">' + esc(spec) + '</td>'
+          html += '<td class="col-taskid" title="' + esc(row.api_task_id) + '">' + esc(row.api_task_id || '—') + '</td>'
+          html += '<td class="col-prompt" title="' + esc(row.prompt) + '">' + esc(row.prompt) + '</td>'
+          html += '<td class="col-path" title="' + esc(row.local_path) + '">' + esc(row.local_path || '—') + '</td>'
+          html += '<td class="col-error" title="' + esc(row.error) + '">' + esc(row.error || '') + '</td>'
+          html += '<td>' + (canRecover ? '<button type="button" class="mini-btn" data-recover-id="' + row.id + '">补下/刷新</button>' : '—') + '</td>'
+          html += '</tr>'
+        }
+        logBody.innerHTML = html
+      })
+
+      PopupComm.onAction('download_videos', function (data) {
+        if (!data || !data.ok) {
+          resultArea.innerHTML = '<div class="fail">' + esc((data && data.error) || '拉取失败') + '</div>'
+          return
+        }
+        var html = ''
+        var list = data.results || []
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i]
+          if (r.status === 'manual_success') {
+            html += '<div class="ok">ID ' + r.id + '：补下成功 → ' + esc(r.path) + '</div>'
+          } else if (r.status === 'running') {
+            html += '<div class="info">ID ' + r.id + '：' + esc(r.message || '仍在生成中') + '</div>'
+          } else {
+            html += '<div class="fail">ID ' + r.id + '：' + esc(r.error || '拉取失败') + '</div>'
+          }
+        }
+        resultArea.innerHTML = html
+        loadLogs()
+      })
+
+      loadLogs()
+    })()
+  </script>
+</body>
+</html>

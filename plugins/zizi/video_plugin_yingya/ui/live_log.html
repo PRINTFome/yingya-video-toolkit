@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>影芽视频插件 · 实时日志</title>
+  <link rel="stylesheet" href="../../../plugin-sdk.css">
+  <style>
+    body {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .header h3 { margin: 0; }
+    .spacer { flex: 1; }
+    .status { font-size: 11px; color: var(--text-muted); }
+    .header label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .log-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: "Consolas", "Cascadia Mono", "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .log-entry {
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 1px 0;
+    }
+    .log-time { color: var(--text-muted); margin-right: 8px; }
+    .log-level-ERROR { color: var(--danger); }
+    .log-level-WARNING { color: var(--warning); }
+    .log-level-INFO { color: var(--success); }
+    .log-level-DEBUG { color: var(--info); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h3>影芽视频插件 · 实时日志</h3>
+    <span class="spacer"></span>
+    <span id="status" class="status"></span>
+    <label><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+    <button id="clearBtn" type="button">清空</button>
+  </div>
+  <div id="logContainer" class="log-container"></div>
+
+  <script>
+    (function () {
+      'use strict'
+      var PopupComm = {
+        _handlers: {},
+        send: function (action, data) {
+          var target = window.opener || (window.parent !== window ? window.parent : null)
+          if (target) {
+            target.postMessage({
+              __typetale_plugin: true,
+              type: 'plugin_action',
+              action: action,
+              data: data || {}
+            }, '*')
+          }
+        },
+        onAction: function (action, cb) {
+          if (!this._handlers[action]) this._handlers[action] = []
+          this._handlers[action].push(cb)
+        }
+      }
+
+      window.addEventListener('message', function (evt) {
+        var d = evt.data
+        if (!d || d.__typetale_plugin !== true) return
+        if (d.type === 'action' || d.type === 'action_result') {
+          var payload = d.data || d.result || {}
+          var action = d.action || 'get_logs'
+          var cbs = PopupComm._handlers[action]
+          if (cbs) cbs.forEach(function (cb) { try { cb(payload) } catch (e) {} })
+        }
+      })
+
+      var logContainer = document.getElementById('logContainer')
+      var autoScroll = document.getElementById('autoScroll')
+      var statusEl = document.getElementById('status')
+      var sinceIndex = 0
+      var totalCount = 0
+
+      function esc(text) {
+        var d = document.createElement('div')
+        d.textContent = text == null ? '' : String(text)
+        return d.innerHTML
+      }
+
+      document.getElementById('clearBtn').addEventListener('click', function () {
+        logContainer.innerHTML = ''
+        totalCount = 0
+        statusEl.textContent = '已清空显示'
+      })
+
+      function poll() {
+        PopupComm.send('get_logs', { since_index: sinceIndex })
+      }
+
+      PopupComm.onAction('get_logs', function (data) {
+        if (!data) return
+        if (!data.ok) {
+          statusEl.textContent = '读取日志失败：' + (data.error || '未知错误')
+          return
+        }
+        var entries = data.entries || []
+        if (!entries.length) {
+          if (totalCount === 0) statusEl.textContent = '等待日志…（点击测试连接或生成视频后将实时输出）'
+          return
+        }
+        var frag = document.createDocumentFragment()
+        for (var i = 0; i < entries.length; i++) {
+          var item = entries[i]
+          if (item.index > sinceIndex) sinceIndex = item.index
+          totalCount++
+          var row = document.createElement('div')
+          row.className = 'log-entry'
+          row.innerHTML =
+            '<span class="log-time">' + esc(item.time) + '</span>' +
+            '<span class="log-level-' + esc(item.level || 'INFO') + '">[' + esc(item.level || 'INFO') + '] ' + esc(item.msg) + '</span>'
+          frag.appendChild(row)
+        }
+        logContainer.appendChild(frag)
+        statusEl.textContent = '共 ' + totalCount + ' 条'
+        if (autoScroll.checked) {
+          logContainer.scrollTop = logContainer.scrollHeight
+        }
+      })
+
+      poll()
+      var timer = setInterval(poll, 1800)
+      window.addEventListener('beforeunload', function () { clearInterval(timer) })
+    })()
+  </script>
+</body>
+</html>

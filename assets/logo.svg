@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="影芽">
+  <defs>
+    <mask id="yingya-cut">
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="white" />
+      <path d="M2 58C18 53.5 31 44.5 39 36.2L19.5 22.5C32.5 26 44 21 56 2H63C59.5 22 48.5 38 35 48C24.5 55.8 14 59.8 2 62Z" fill="black" />
+    </mask>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#121215" mask="url(#yingya-cut)" />
+</svg>

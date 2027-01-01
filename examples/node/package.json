@@ -1,0 +1,14 @@
+{
+  "name": "yingya-video-node-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency Node.js 18+ example for YingYa OpenAI-compatible /v1/videos API",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "models": "node generate_video.mjs --list-models",
+    "generate": "node generate_video.mjs"
+  }
+}

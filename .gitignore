@@ -1,0 +1,17 @@
+.env
+.env.local
+.env.*.local
+__pycache__/
+*.py[cod]
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.mp4
+*.mov
+*.webm
+output/
+outputs/
+node_modules/
+.DS_Store
+Thumbs.db
