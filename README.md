@@ -9,12 +9,15 @@
 </p>
 
 <p align="center">
-  <a href="https://yingyaaigc.com">官方网站</a> ·
-  <a href="https://yingyaaigc.com/pricing">模型广场与实时积分价</a> ·
-  <a href="https://yingyaaigc.com/api-docs">API 文档</a> ·
-  <a href="https://yingyaaigc.com/llms.txt">llms.txt</a> ·
-  <a href="README_EN.md">English</a>
+  <a href="https://yingyaaigc.com"><img src="https://img.shields.io/badge/%E5%BD%B1%E8%8A%BD%E5%AE%98%E7%BD%91-yingyaaigc.com-121215?style=for-the-badge" alt="影芽官网" /></a>
+  <a href="https://yingyaaigc.com/pricing"><img src="https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B%E5%B9%BF%E5%9C%BA-%E5%AE%9E%E6%97%B6%E8%A7%84%E6%A0%BC-2563EB?style=for-the-badge" alt="模型广场" /></a>
+  <a href="https://yingyaaigc.com/api-docs"><img src="https://img.shields.io/badge/API%20%E6%96%87%E6%A1%A3-%E6%8E%A5%E5%85%A5%E6%8C%87%E5%8D%97-0F766E?style=for-the-badge" alt="API 文档" /></a>
+  <a href="https://yingyaaigc.com/keys"><img src="https://img.shields.io/badge/%E8%8E%B7%E5%8F%96%20API%20Key-%E6%8E%A7%E5%88%B6%E5%8F%B0-475569?style=for-the-badge" alt="获取 API Key" /></a>
+  <a href="README_EN.md"><img src="https://img.shields.io/badge/Docs-English-64748B?style=for-the-badge" alt="English Docs" /></a>
 </p>
+
+> [!TIP]
+> **快速入口**：[**影芽官网 → yingyaaigc.com**](https://yingyaaigc.com) ｜ [**无限画布工作台 → /create**](https://yingyaaigc.com/create) ｜ [**实时模型广场 → /pricing**](https://yingyaaigc.com/pricing) ｜ [**完整 API 文档 → /api-docs**](https://yingyaaigc.com/api-docs) ｜ [**AI 代理文档 → /llms.txt**](https://yingyaaigc.com/llms.txt)
 
 ---
 
@@ -23,6 +26,26 @@
 本仓库是 **影芽（YingYa AIGC）** 的公开客户端工具包，包含可直接运行的异步视频生成示例代码、分镜批处理脚本，以及字字动画（TypeTale 9.0+）官方视频生成插件源码。
 
 影芽提供无限画布创作工作台与标准 OpenAI / Anthropic 兼容模型接口（覆盖主流视频、图片与文本模型），采用 **1:1 透明积分计价**，画布创作与外部 API 共用同一账户与积分，任务参数校验失败或上游生成失败不扣积分。
+
+## 支持的模型系列与规格
+
+当前网关兼容多模态生成与对话模型（以下按模型系列归类，具体可用调用 ID 与实时规格以 [模型广场](https://yingyaaigc.com/pricing) 或 `GET /v1/pricing` 返回为准）：
+
+| 模态 | 模型系列 | 常见规格 / 协议 | 典型能力 |
+| :--- | :--- | :--- | :--- |
+| **视频** | **Seedance 2.0 / 2.0 Fast / Mini** | 480P–4K · `POST /v1/videos` | 文生视频、图生视频、多模态参考（图/视/音） |
+| **视频** | **Seedance 2.5 / 2.5 Flash** | 480P–4K / 1080P 原生 · `POST /v1/videos` | 长时长生成、多参考素材输入、首尾帧 |
+| **视频** | **Seedance 2.6 / 2.6 Flash** | 480P–4K / 1080P 原生 · `POST /v1/videos` | 高清视频生成、多画幅适配 |
+| **视频** | **Kling 4.5 / 4.5 Pro** | 480P / 1080P · `POST /v1/videos` | 多图参考、首尾帧控制 |
+| **视频** | **HappyWan** | 480P–1080P 原生 · `POST /v1/videos` | 多图/视频/音频参考生成 |
+| **视频** | **MiniMax H3 / H3 Max** | 768P / 2K · `POST /v1/videos` | 高清视频生成 |
+| **视频** | **MAGI 2 / 2.5** | 1080P · `POST /v1/videos` | 1080P 视频生成 |
+| **视频** | **Muse Video** | 720P · `POST /v1/videos` | 轻量视频生成 |
+| **图片** | **GPT Image 2 / 2.5 / 2.6** | 1K / 2K · `/v1/images/*` | 文生图、参考图编辑 |
+| **图片** | **Gemini Image / Nano Banana 3** | 1K / 2K · `/v1/images/*` | 多参考图生成与编辑 |
+| **文本** | **GPT-6.1 / 6.2 / 6.3 · DeepSeek V4.1** | `/v1/chat/completions` · `/v1/messages` | OpenAI / Anthropic 双协议兼容、多模态理解 |
+
+> 运行 `python examples/python/generate_video.py --list-models` 或 `node examples/node/generate_video.mjs --list-models` 可免密钥拉取实时目录与完整参数约束。
 
 ## 仓库目录
 

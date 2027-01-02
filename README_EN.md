@@ -9,12 +9,15 @@
 </p>
 
 <p align="center">
-  <a href="https://yingyaaigc.com">Website</a> ·
-  <a href="https://yingyaaigc.com/pricing">Model Catalog & Pricing</a> ·
-  <a href="https://yingyaaigc.com/api-docs">API Docs</a> ·
-  <a href="https://yingyaaigc.com/llms.txt">llms.txt</a> ·
-  <a href="README.md">中文文档</a>
+  <a href="https://yingyaaigc.com"><img src="https://img.shields.io/badge/Website-yingyaaigc.com-121215?style=for-the-badge" alt="Website" /></a>
+  <a href="https://yingyaaigc.com/pricing"><img src="https://img.shields.io/badge/Models-Live%20Catalog-2563EB?style=for-the-badge" alt="Model Catalog" /></a>
+  <a href="https://yingyaaigc.com/api-docs"><img src="https://img.shields.io/badge/API%20Docs-Reference-0F766E?style=for-the-badge" alt="API Docs" /></a>
+  <a href="https://yingyaaigc.com/keys"><img src="https://img.shields.io/badge/API%20Key-Console-475569?style=for-the-badge" alt="Get API Key" /></a>
+  <a href="README.md"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E4%B8%AD%E6%96%87-64748B?style=for-the-badge" alt="中文文档" /></a>
 </p>
+
+> [!TIP]
+> **Quick Links**: [**Website → yingyaaigc.com**](https://yingyaaigc.com) · [**Infinite Canvas → /create**](https://yingyaaigc.com/create) · [**Model Catalog → /pricing**](https://yingyaaigc.com/pricing) · [**API Docs → /api-docs**](https://yingyaaigc.com/api-docs) · [**Agent Index → /llms.txt**](https://yingyaaigc.com/llms.txt)
 
 ---
 
@@ -29,6 +32,24 @@ This repository contains public developer utilities and client integrations:
 - **Zero-Dependency Node.js 18+ Example (`examples/node/generate_video.mjs`)**: Pure ESM using built-in `fetch`.
 - **cURL Quickstart (`examples/curl/quickstart.sh`)**: Minimal shell reference.
 - **TypeTale (Zizi 9.0+) Video Plugin (`plugins/zizi/video_plugin_yingya`)**: Schema-driven client plugin with real-time catalog sync, task log recovery, and SHA256 self-update.
+
+## Supported Model Families
+
+The gateway supports multimodal video, image, and text models through standard OpenAI/Anthropic-compatible endpoints. Live model IDs and parameter constraints are available via [Model Catalog](https://yingyaaigc.com/pricing) or `GET /v1/pricing`:
+
+| Modality | Model Family | Resolutions / Endpoints | Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Video** | **Seedance 2.0 / 2.5 / 2.6** (incl. Fast / Flash / Mini) | 480P–4K, 1080P Native · `POST /v1/videos` | Text-to-video, image-to-video, multimodal references |
+| **Video** | **Kling 4.5 / 4.5 Pro** | 480P / 1080P · `POST /v1/videos` | Multi-image reference, first/last frame control |
+| **Video** | **HappyWan** | 480P–1080P Native · `POST /v1/videos` | Image, video, and audio reference conditioning |
+| **Video** | **MiniMax H3 / H3 Max** | 768P / 2K · `POST /v1/videos` | High-resolution video generation |
+| **Video** | **MAGI 2 / 2.5** | 1080P · `POST /v1/videos` | 1080P video generation |
+| **Video** | **Muse Video** | 720P · `POST /v1/videos` | Lightweight video generation |
+| **Image** | **GPT Image 2 / 2.5 / 2.6** | 1K / 2K · `/v1/images/*` | Text-to-image and image editing |
+| **Image** | **Gemini Image / Nano Banana 3** | 1K / 2K · `/v1/images/*` | Multi-reference image generation & editing |
+| **Text** | **GPT-6.1 / 6.2 / 6.3 · DeepSeek V4.1** | `/v1/chat/completions`, `/v1/messages` | OpenAI & Anthropic compatible chat/multimodal |
+
+> Run `node examples/node/generate_video.mjs --list-models` to inspect live available models and parameter specs without an API key.
 
 ## Quick Start
 
